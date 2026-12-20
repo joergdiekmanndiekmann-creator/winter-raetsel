@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mundo de pasatiempos de invierno</title>
+<style>
+:root{--navy:#17324d;--ice:#e6f3fb;--a:#2e9e5b;--b:#2f7fd1;--c:#c0392b;--gold:#ffd84d;--ok:#2e9e5b;--no:#e08a2f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--navy);background:linear-gradient(#17324d 0,#2c5b86 190px,#f4faff 190px);min-height:100vh}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:5}
+header{padding:16px 16px 0;color:#fff;max-width:720px;margin:0 auto;display:flex;gap:12px;align-items:flex-end}
+header h1{margin:0;font-size:1.5rem;line-height:1.1}header p{margin:4px 0 14px;font-size:.88rem;color:#cfe6f5}
+#frosti{width:84px;flex:none;margin-bottom:-6px}
+.bubble{background:#fff;color:var(--navy);border-radius:14px;padding:8px 12px;font-size:.86rem;font-weight:600;position:relative;margin-bottom:12px;max-width:460px}
+.bubble:before{content:"";position:absolute;left:-8px;bottom:12px;border:8px solid transparent;border-left:0;border-right-color:#fff}
+main{max-width:720px;margin:0 auto;padding:18px 14px 30px;position:relative;z-index:2}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:#fff;border:3px solid #cfe2ef;border-radius:16px;padding:12px;text-align:left;font:inherit;color:inherit;cursor:pointer;transition:transform .12s}
+.card:active{transform:scale(.97)}.card b{font-size:.92rem}.card small{display:block;color:#5a7690;margin-top:2px}
+.card.on{border-color:var(--navy);background:var(--ice)}
+.lv{display:flex;gap:8px;margin:16px 0 6px}
+.lv button{flex:1;padding:10px 4px;border:0;border-radius:14px;color:#fff;font-weight:800;font-size:.95rem;opacity:.45;cursor:pointer}
+.lv button.on{opacity:1;box-shadow:0 3px 0 rgba(0,0,0,.25)}.lv .A{background:var(--a)}.lv .B{background:var(--b)}.lv .C{background:var(--c)}
+.lv small{display:block;font-weight:500;font-size:.7rem}
+#bar{height:14px;background:#d9e8f3;border-radius:9px;overflow:hidden;margin:10px 0 4px}
+#fill{height:100%;width:0;background:linear-gradient(90deg,#2e9e5b,#7bd88f);transition:width .4s}
+#prog{font-size:.8rem;color:#5a7690;text-align:right;min-height:1.1em}
+.btns{display:flex;gap:8px;margin:12px 0}
+.go{flex:1;padding:13px;border:0;border-radius:14px;background:var(--navy);color:#fff;font-size:1.02rem;font-weight:800;cursor:pointer}
+.go.alt{background:var(--gold);color:var(--navy)}
+#score{font-weight:800;margin:10px 0;text-align:center;font-size:1.05rem}
+#medals{text-align:center;font-size:1.6rem;min-height:2rem}
+footer{font-size:.76rem;text-align:center;padding:10px 18px 30px;color:#5a7690;position:relative;z-index:2}
+.cluebar{background:var(--navy);color:#fff;border-radius:12px;padding:9px 12px;font-size:.92rem;margin:8px 0;min-height:3.1em}
+.cluebar b{color:var(--gold)}
+/* Kreuzworträtsel / Typer */
+.gridwrap{display:flex;justify-content:center;margin:8px 0}
+.cwgrid{display:grid;gap:2px;touch-action:manipulation}
+.cell{position:relative;width:var(--cs);height:var(--cs);background:#fff;border:2px solid #8fb1c9;border-radius:5px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:calc(var(--cs)*.56);cursor:pointer;user-select:none}
+.cell.empty{background:transparent;border:0;cursor:default}
+.cell i{position:absolute;left:2px;top:0;font-size:calc(var(--cs)*.29);font-style:normal;font-weight:700;color:#5a7690}
+.cell.hw{background:#e7f3ff;border-color:#2f7fd1}
+.cell.hc{background:#ffe58a;border-color:#d8a400}
+.cell.fix{color:#7b93a8}
+.cell.good{background:#d9f3e3;border-color:var(--ok)}
+.cell.bad{background:#ffe9d1;border-color:var(--no)}
+.cell.tip{color:#2f7fd1}
+.clues{margin-top:8px}.clues h3{margin:12px 0 4px;font-size:.95rem}
+.clue{display:flex;gap:8px;padding:7px 9px;border-radius:10px;font-size:.88rem;cursor:pointer;border:2px solid transparent;align-items:flex-start}
+.clue b{flex:none;min-width:1.5em;color:#5a7690}.clue.on{background:var(--ice);border-color:#9bc3df}.clue.done{color:#2a7a4a}.clue.done:after{content:" ✓";font-weight:800}
+.bank{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{background:#fff;border:2px solid #cfe2ef;border-radius:999px;padding:4px 11px;font-size:.85rem;font-weight:700}
+.chip.done{text-decoration:line-through;opacity:.45}
+#kb{position:fixed;left:-200px;top:50%;width:40px;height:30px;opacity:0;font-size:16px;z-index:1}
+/* Wortsuche */
+.wsgrid{display:grid;gap:2px;touch-action:none;user-select:none;-webkit-user-select:none}
+.wc{width:var(--cs);height:var(--cs);background:#fff;border:1px solid #bcd3e3;border-radius:5px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:calc(var(--cs)*.5);cursor:pointer;position:relative}
+.wc.sel{background:#ffe58a}.wc.f0{background:#b7e4c7}.wc.f1{background:#bcd7f5}.wc.f2{background:#f9c8c8}.wc.f3{background:#e5cdf3}.wc.f4{background:#fbe2a8}.wc.f5{background:#c4ecec}.wc.f6{background:#f3d1e3}.wc.f7{background:#d9e8b5}.wc.f8{background:#ffd3b0}.wc.f9{background:#d7d7f5}
+.wc.pulse{animation:pl 1s 2}@keyframes pl{50%{background:#ffd84d;transform:scale(1.18)}}
+.wlist{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.w{background:#fff;border:2px solid #cfe2ef;border-radius:12px;padding:5px 10px;font-size:.86rem;font-weight:700}
+.w.found{background:#d9f3e3;border-color:var(--ok);color:#2a7a4a}.w.found:before{content:"✓ "}
+/* Malen nach Zahlen */
+.pal{display:flex;flex-wrap:wrap;gap:8px 12px;margin:6px 0 10px;font-size:.84rem;font-weight:700}
+.pal span{display:flex;align-items:center;gap:6px}.pal i{width:22px;height:22px;border-radius:6px;border:2px solid var(--navy);display:inline-block}
+.mgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;max-width:420px;margin:8px auto}
+.mc{aspect-ratio:1;border:2px solid #b5cbdb;background:#fff;border-radius:4px;cursor:pointer;font-size:.7rem;color:#9ab;padding:0;font-weight:700;transition:background .3s,transform .2s}
+.mc.sel{border-color:#d8a400;background:#fff3c4;transform:scale(1.12);z-index:2}
+.mc.done{border-color:#7a95a8;color:transparent;transform:none}
+.mc.done.lt{color:#c9d6e0}
+.task{background:#fff;border:3px solid var(--navy);border-radius:16px;padding:12px;margin:10px 0;text-align:center}
+.task big{display:block;font-size:1.9rem;font-weight:900;margin-bottom:8px}
+.task .row{display:flex;gap:8px;justify-content:center}
+.task input{width:6em;padding:10px;font-size:1.3rem;border:3px solid #9bb7cc;border-radius:12px;text-align:center}
+.task .ok{background:var(--navy);color:#fff;border:0;border-radius:12px;padding:0 18px;font-weight:800;font-size:1.05rem}
+.task .msg{min-height:1.3em;font-size:.88rem;margin-top:6px;font-weight:600}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+/* Lösungswort/Salat/Code */
+.lrow{background:#fff;border:3px solid #dcebf5;border-radius:14px;padding:9px 10px;margin:8px 0}
+.lrow.ok{border-color:var(--ok);background:#eaf8f0}.lrow.no{border-color:var(--no);background:#fff4e8}
+.lrow .q{font-size:.9rem;margin-bottom:6px;display:flex;gap:8px}.lrow .q b{flex:none;background:var(--navy);color:#fff;border-radius:50%;width:1.6em;height:1.6em;display:flex;align-items:center;justify-content:center;font-size:.8rem}
+.boxes{display:flex;flex-wrap:wrap;gap:3px}
+.boxes .cell{--cs:30px;font-size:17px;border-radius:5px}
+.boxes .cell.key{background:#ffe58a;border-color:#d8a400}
+.boxes .cell.key.hc{outline:3px solid #2f7fd1}
+.sol{background:var(--ice);border-radius:14px;padding:10px;margin:10px 0;text-align:center}
+.sol b{display:block;font-size:.85rem;margin-bottom:6px}.sol .boxes{justify-content:center}
+.tiles{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.tile{width:36px;height:40px;border:0;border-radius:9px;background:var(--navy);color:#fff;font-weight:900;font-size:1.15rem;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.tile.used{opacity:.2;box-shadow:none}
+.item{background:#fff;border-radius:14px;padding:11px;margin:9px 0;border:3px solid #dcebf5;transition:.2s}
+.item label{display:block;font-size:.93rem;margin-bottom:7px}
+.row{display:flex;gap:8px}.item input{flex:1;min-width:0;padding:10px;font-size:1.02rem;border:2px solid #9bb7cc;border-radius:10px}
+.hint{border:0;background:var(--gold);border-radius:10px;padding:0 12px;font-weight:700;cursor:pointer}
+.item.ok{border-color:var(--ok);background:#eaf8f0}.item.no{border-color:var(--no);background:#fff4e8}
+.msg{font-size:.82rem;margin-top:5px;min-height:1em}
+.forscher{background:#fff;border:3px dashed #9bb7cc;border-radius:14px;padding:10px;margin:10px 0;font-size:.9rem}
+.forscher button{margin-top:6px;border:0;background:var(--gold);border-radius:10px;padding:6px 12px;font-weight:700}
+</style></head><body>
+<canvas id="snow"></canvas>
+<input id="kb" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-hidden="true">
+<header>
+ <svg id="frosti" viewBox="0 0 100 130"><circle cx="50" cy="92" r="32" fill="#fff" stroke="#9fc4dd" stroke-width="3"/><circle cx="50" cy="45" r="23" fill="#fff" stroke="#9fc4dd" stroke-width="3"/>
+ <rect x="30" y="16" width="40" height="8" rx="2" fill="#17324d"/><rect x="36" y="2" width="28" height="18" rx="3" fill="#17324d"/><rect x="36" y="14" width="28" height="4" fill="#c0392b"/>
+ <circle cx="42" cy="42" r="3" fill="#17324d"/><circle cx="58" cy="42" r="3" fill="#17324d"/><path d="M50 48 L70 52 L50 55Z" fill="#f39c12"/>
+ <path d="M39 56 Q50 63 61 56" stroke="#17324d" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+ <path d="M28 64 Q50 78 72 64 L74 74 Q50 88 26 74Z" fill="#c0392b"/><circle cx="50" cy="96" r="3" fill="#17324d"/><circle cx="50" cy="108" r="3" fill="#17324d"/>
+ <path d="M20 85 L2 70M80 85 L98 70" stroke="#7a5230" stroke-width="3" stroke-linecap="round"/></svg>
+ <div><h1>Pasatiempos de invierno</h1><p>¡Juega online, comprueba tus respuestas y celebra con Frosti!</p></div>
+</header>
+<main>
+ <div class="bubble" id="say">¡Hola! Soy Frosti. Elige un pasatiempo.</div>
+ <div class="lv" id="lv"></div>
+ <div id="bar"><div id="fill"></div></div><div id="prog"></div>
+ <div id="stage"></div>
+ <div id="score"></div><div id="medals"></div>
+ <h2 style="margin:26px 0 0;font-size:1.15rem">Todos los pasatiempos</h2><div id="cards"></div>
+</main>
+<footer>Hecho con cariño por Jörg para Katia ❤️</footer>
+<script>
+const P=[{"id": "es-navidad", "fach": "Palabras", "title": "Crucigrama de Navidad", "type": "cw", "cw": {"rows": 11, "cols": 13, "words": [{"n": 2, "d": "H", "r": 1, "c": 0, "a": "CAMPANA"}, {"n": 5, "d": "H", "r": 3, "c": 8, "a": "REYES"}, {"n": 8, "d": "H", "r": 6, "c": 8, "a": "NIEVE"}, {"n": 9, "d": "H", "r": 8, "c": 5, "a": "ESTRELLA"}, {"n": 10, "d": "H", "r": 10, "c": 1, "a": "VILLANCICO"}, {"n": 1, "d": "V", "r": 0, "c": 11, "a": "BELEN"}, {"n": 3, "d": "V", "r": 1, "c": 5, "a": "NOCHEBUENA"}, {"n": 4, "d": "V", "r": 1, "c": 8, "a": "TURRON"}, {"n": 6, "d": "V", "r": 5, "c": 12, "a": "REGALO"}, {"n": 7, "d": "V", "r": 6, "c": 3, "a": "ARBOL"}]}, "levels": {"A": [{"q": "Suena: ¡din, don!", "a": "CAMPANA"}, {"q": "Traen regalos el 6 de enero.", "a": "REYES"}, {"q": "Cae blanca del cielo en invierno.", "a": "NIEVE"}, {"q": "Brilla en lo alto del árbol.", "a": "ESTRELLA"}, {"q": "Canción de Navidad.", "a": "VILLANCICO"}, {"q": "Figuritas del nacimiento de Jesús en casa.", "a": "BELEN"}, {"q": "Es la noche del 24 de diciembre.", "a": "NOCHEBUENA"}, {"q": "Dulce navideño de almendra.", "a": "TURRON"}, {"q": "Lo abres en Navidad.", "a": "REGALO"}, {"q": "Se decora con bolas y luces.", "a": "ARBOL"}], "B": [{"q": "Suena: ¡din, don!", "a": "CAMPANA"}, {"q": "Traen regalos el 6 de enero.", "a": "REYES"}, {"q": "Cae blanca del cielo en invierno.", "a": "NIEVE"}, {"q": "Brilla en lo alto del árbol.", "a": "ESTRELLA"}, {"q": "Canción de Navidad.", "a": "VILLANCICO"}, {"q": "Figuritas del nacimiento de Jesús en casa.", "a": "BELEN"}, {"q": "Es la noche del 24 de diciembre.", "a": "NOCHEBUENA"}, {"q": "Dulce navideño de almendra.", "a": "TURRON"}, {"q": "Lo abres en Navidad.", "a": "REGALO"}, {"q": "Se decora con bolas y luces.", "a": "ARBOL"}], "C": [{"q": "Instrumento metálico que repica.", "a": "CAMPANA"}, {"q": "Magos de Oriente.", "a": "REYES"}, {"q": "Agua helada que cae en copos.", "a": "NIEVE"}, {"q": "Astro que guió a los Reyes Magos.", "a": "ESTRELLA"}, {"q": "Canción popular típica de estas fiestas.", "a": "VILLANCICO"}, {"q": "Representación del nacimiento de Jesús.", "a": "BELEN"}, {"q": "Víspera de la Navidad.", "a": "NOCHEBUENA"}, {"q": "Dulce típico español de almendras y miel.", "a": "TURRON"}, {"q": "Obsequio que se da con cariño.", "a": "REGALO"}, {"q": "Abeto adornado en casa por Navidad.", "a": "ARBOL"}]}}, {"id": "es-findeano", "fach": "Palabras", "title": "Crucigrama de Nochevieja", "type": "cw", "cw": {"rows": 12, "cols": 14, "words": [{"n": 1, "d": "H", "r": 0, "c": 0, "a": "FIESTA"}, {"n": 5, "d": "H", "r": 2, "c": 5, "a": "CONFETI"}, {"n": 7, "d": "H", "r": 5, "c": 5, "a": "PROPOSITO"}, {"n": 8, "d": "H", "r": 7, "c": 0, "a": "MEDIANOCHE"}, {"n": 9, "d": "H", "r": 11, "c": 2, "a": "UVAS"}, {"n": 2, "d": "V", "r": 0, "c": 3, "a": "SERPENTINA"}, {"n": 3, "d": "V", "r": 0, "c": 11, "a": "BRINDIS"}, {"n": 4, "d": "V", "r": 1, "c": 7, "a": "ENERO"}, {"n": 5, "d": "V", "r": 2, "c": 5, "a": "CAMPANADAS"}, {"n": 6, "d": "V", "r": 2, "c": 13, "a": "RELOJ"}]}, "levels": {"A": [{"q": "Se celebra con amigos y música.", "a": "FIESTA"}, {"q": "Papelitos de colores para tirar.", "a": "CONFETI"}, {"q": "Lo que decides hacer el año nuevo.", "a": "PROPOSITO"}, {"q": "Las 12 de la noche.", "a": "MEDIANOCHE"}, {"q": "Se comen doce a medianoche.", "a": "UVAS"}, {"q": "Tira de papel de colores para lanzar.", "a": "SERPENTINA"}, {"q": "Levantas la copa y dices ¡salud!", "a": "BRINDIS"}, {"q": "Primer mes del año.", "a": "ENERO"}, {"q": "Doce golpes del reloj en Nochevieja.", "a": "CAMPANADAS"}, {"q": "Marca la hora.", "a": "RELOJ"}], "B": [{"q": "Se celebra con amigos y música.", "a": "FIESTA"}, {"q": "Papelitos de colores para tirar.", "a": "CONFETI"}, {"q": "Lo que decides hacer el año nuevo.", "a": "PROPOSITO"}, {"q": "Las 12 de la noche.", "a": "MEDIANOCHE"}, {"q": "Se comen doce a medianoche.", "a": "UVAS"}, {"q": "Tira de papel de colores para lanzar.", "a": "SERPENTINA"}, {"q": "Levantas la copa y dices ¡salud!", "a": "BRINDIS"}, {"q": "Primer mes del año.", "a": "ENERO"}, {"q": "Doce golpes del reloj en Nochevieja.", "a": "CAMPANADAS"}, {"q": "Marca la hora.", "a": "RELOJ"}], "C": [{"q": "Reunión alegre para celebrar algo.", "a": "FIESTA"}, {"q": "Pequeños trozos de papel que se lanzan en fiestas.", "a": "CONFETI"}, {"q": "Meta personal para el año que empieza.", "a": "PROPOSITO"}, {"q": "Momento en que acaba un día y empieza otro.", "a": "MEDIANOCHE"}, {"q": "Fruta que se toma con las campanadas.", "a": "UVAS"}, {"q": "Cinta de papel enrollada para fiestas.", "a": "SERPENTINA"}, {"q": "Acto de alzar la copa por un deseo.", "a": "BRINDIS"}, {"q": "Mes que sigue a diciembre.", "a": "ENERO"}, {"q": "Sonidos que marcan el cambio de año.", "a": "CAMPANADAS"}, {"q": "Aparato que cuenta los segundos hasta el año nuevo.", "a": "RELOJ"}]}}, {"id": "es-animales", "fach": "Palabras", "title": "Crucigrama: animales del invierno", "type": "cw", "cw": {"rows": 10, "cols": 12, "words": [{"n": 2, "d": "H", "r": 1, "c": 0, "a": "ARDILLA"}, {"n": 4, "d": "H", "r": 4, "c": 2, "a": "MURCIELAGO"}, {"n": 7, "d": "H", "r": 6, "c": 7, "a": "RENO"}, {"n": 8, "d": "H", "r": 7, "c": 2, "a": "ZORRO"}, {"n": 9, "d": "H", "r": 8, "c": 7, "a": "ERIZO"}, {"n": 10, "d": "H", "r": 9, "c": 2, "a": "LOBO"}, {"n": 1, "d": "V", "r": 0, "c": 3, "a": "PINGUINO"}, {"n": 3, "d": "V", "r": 1, "c": 11, "a": "BUHO"}, {"n": 5, "d": "V", "r": 4, "c": 5, "a": "CIERVO"}, {"n": 6, "d": "V", "r": 4, "c": 8, "a": "LIEBRE"}]}, "levels": {"A": [{"q": "Guarda nueces para el invierno.", "a": "ARDILLA"}, {"q": "Duerme boca abajo.", "a": "MURCIELAGO"}, {"q": "Tira del trineo de Papá Noel.", "a": "RENO"}, {"q": "Animal astuto de cola larga y espesa.", "a": "ZORRO"}, {"q": "Se hace una bola de púas.", "a": "ERIZO"}, {"q": "Aúlla a la luna.", "a": "LOBO"}, {"q": "Ave que no vuela y vive en el hielo.", "a": "PINGUINO"}, {"q": "Ave nocturna de ojos grandes.", "a": "BUHO"}, {"q": "Tiene cuernos como ramas.", "a": "CIERVO"}, {"q": "Corre muy rápido y tiene orejas largas.", "a": "LIEBRE"}], "B": [{"q": "Guarda nueces para el invierno.", "a": "ARDILLA"}, {"q": "Duerme boca abajo.", "a": "MURCIELAGO"}, {"q": "Tira del trineo de Papá Noel.", "a": "RENO"}, {"q": "Animal astuto de cola larga y espesa.", "a": "ZORRO"}, {"q": "Se hace una bola de púas.", "a": "ERIZO"}, {"q": "Aúlla a la luna.", "a": "LOBO"}, {"q": "Ave que no vuela y vive en el hielo.", "a": "PINGUINO"}, {"q": "Ave nocturna de ojos grandes.", "a": "BUHO"}, {"q": "Tiene cuernos como ramas.", "a": "CIERVO"}, {"q": "Corre muy rápido y tiene orejas largas.", "a": "LIEBRE"}], "C": [{"q": "Roedor ágil de cola esponjosa que trepa a los árboles.", "a": "ARDILLA"}, {"q": "Único mamífero que vuela de verdad.", "a": "MURCIELAGO"}, {"q": "Ciervo del norte que vive en la tundra.", "a": "RENO"}, {"q": "Cánido de pelaje rojizo, muy astuto.", "a": "ZORRO"}, {"q": "Pequeño mamífero cubierto de espinas que hiberna.", "a": "ERIZO"}, {"q": "Cánido salvaje que vive en manada.", "a": "LOBO"}, {"q": "Ave marina que nada pero no vuela.", "a": "PINGUINO"}, {"q": "Rapaz nocturna que caza de noche.", "a": "BUHO"}, {"q": "Mamífero rumiante con cornamenta.", "a": "CIERVO"}, {"q": "Mamífero parecido al conejo, pero más veloz.", "a": "LIEBRE"}]}}, {"id": "es-sopa", "fach": "Palabras", "title": "Sopa de letras de invierno", "type": "ws", "ws": {"A": {"g": ["RPRRKCEDLI", "GFRBFSAHGS", "URMUCEIINT", "AIMFOANEIS", "NOUAPKVLEZ", "TCNNOIIOVS", "EMEDFMEHET", "STCASLRZHW", "GGORRONHNH", "GTRINEOSRM"], "pos": {"INVIERNO": [[2, 6], [3, 6], [4, 6], [5, 6], [6, 6], [7, 6], [8, 6], [9, 6]], "BUFANDA": [[1, 3], [2, 3], [3, 3], [4, 3], [5, 3], [6, 3], [7, 3]], "GUANTES": [[1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [6, 0], [7, 0]], "TRINEO": [[9, 1], [9, 2], [9, 3], [9, 4], [9, 5], [9, 6]], "MUNECO": [[3, 2], [4, 2], [5, 2], [6, 2], [7, 2], [8, 2]], "NIEVE": [[2, 8], [3, 8], [4, 8], [5, 8], [6, 8]], "HIELO": [[1, 7], [2, 7], [3, 7], [4, 7], [5, 7]], "GORRO": [[8, 1], [8, 2], [8, 3], [8, 4], [8, 5]], "COPO": [[2, 4], [3, 4], [4, 4], [5, 4]], "FRIO": [[1, 1], [2, 1], [3, 1], [4, 1]]}}, "B": {"g": ["RIGWFRIOMOPM", "HIELOMCHEGDH", "RGLGERWNWUAM", "RZMVZCIDOANU", "GREFORZRLNCN", "NIPNTCRFFTEE", "NAEUPOZEWEWC", "RMETGTEAASZO", "DSEINVIERNOO", "GBUFANDAGAIG", "KSHULITOEBMP", "USOSCOPOETES"], "pos": {"INVIERNO": [[8, 3], [8, 4], [8, 5], [8, 6], [8, 7], [8, 8], [8, 9], [8, 10]], "BUFANDA": [[9, 1], [9, 2], [9, 3], [9, 4], [9, 5], [9, 6], [9, 7]], "GUANTES": [[1, 9], [2, 9], [3, 9], [4, 9], [5, 9], [6, 9], [7, 9]], "TRINEO": [[5, 4], [4, 5], [3, 6], [2, 7], [1, 8], [0, 9]], "MUNECO": [[2, 11], [3, 11], [4, 11], [5, 11], [6, 11], [7, 11]], "NIEVE": [[6, 0], [5, 1], [4, 2], [3, 3], [2, 4]], "HIELO": [[1, 0], [1, 1], [1, 2], [1, 3], [1, 4]], "GORRO": [[7, 4], [6, 5], [5, 6], [4, 7], [3, 8]], "COPO": [[11, 4], [11, 5], [11, 6], [11, 7]], "FRIO": [[0, 4], [0, 5], [0, 6], [0, 7]]}}, "C": {"g": ["AEOTMWOULESWZ", "BPTNNCBUFANDA", "NNDCERZOLEIHN", "BGCNOGPFDLWBD", "AUUEFPTDMWACG", "WMNEZROIMIWMR", "DDRPRRIKCNEDL", "IRFSAGSOMVETA", "SKTRINEOZICIS", "MGUANTESFEMHT", "TNIEVESLZRHWG", "HNORROGHGNSRM", "AAIRIGWMPOMMC"], "pos": {"INVIERNO": [[5, 9], [6, 9], [7, 9], [8, 9], [9, 9], [10, 9], [11, 9], [12, 9]], "BUFANDA": [[1, 6], [1, 7], [1, 8], [1, 9], [1, 10], [1, 11], [1, 12]], "GUANTES": [[9, 1], [9, 2], [9, 3], [9, 4], [9, 5], [9, 6], [9, 7]], "TRINEO": [[8, 2], [8, 3], [8, 4], [8, 5], [8, 6], [8, 7]], "MUNECO": [[5, 1], [4, 2], [3, 3], [2, 4], [1, 5], [0, 6]], "NIEVE": [[10, 1], [10, 2], [10, 3], [10, 4], [10, 5]], "HIELO": [[2, 11], [2, 10], [2, 9], [2, 8], [2, 7]], "GORRO": [[11, 6], [11, 5], [11, 4], [11, 3], [11, 2]], "COPO": [[2, 3], [3, 4], [4, 5], [5, 6]], "FRIO": [[4, 4], [5, 5], [6, 6], [7, 7]]}}}, "levels": {"A": [{"q": "NIEVE: blanca y fría", "a": "NIEVE"}, {"q": "HIELO: agua congelada", "a": "HIELO"}, {"q": "BUFANDA: va al cuello", "a": "BUFANDA"}, {"q": "GORRO: en la cabeza", "a": "GORRO"}, {"q": "GUANTES: en las manos", "a": "GUANTES"}, {"q": "TRINEO: se desliza por la nieve", "a": "TRINEO"}, {"q": "COPO: trozo de nieve", "a": "COPO"}, {"q": "FRIO: lo contrario de calor", "a": "FRIO"}, {"q": "MUNECO: de nieve, con zanahoria", "a": "MUNECO"}, {"q": "INVIERNO: estación fría", "a": "INVIERNO"}], "B": [{"q": "NIEVE: blanca y fría", "a": "NIEVE"}, {"q": "HIELO: agua congelada", "a": "HIELO"}, {"q": "BUFANDA: va al cuello", "a": "BUFANDA"}, {"q": "GORRO: en la cabeza", "a": "GORRO"}, {"q": "GUANTES: en las manos", "a": "GUANTES"}, {"q": "TRINEO: se desliza por la nieve", "a": "TRINEO"}, {"q": "COPO: trozo de nieve", "a": "COPO"}, {"q": "FRIO: lo contrario de calor", "a": "FRIO"}, {"q": "MUNECO: de nieve, con zanahoria", "a": "MUNECO"}, {"q": "INVIERNO: estación fría", "a": "INVIERNO"}], "C": [{"q": "NIEVE: blanca y fría", "a": "NIEVE"}, {"q": "HIELO: agua congelada", "a": "HIELO"}, {"q": "BUFANDA: va al cuello", "a": "BUFANDA"}, {"q": "GORRO: en la cabeza", "a": "GORRO"}, {"q": "GUANTES: en las manos", "a": "GUANTES"}, {"q": "TRINEO: se desliza por la nieve", "a": "TRINEO"}, {"q": "COPO: trozo de nieve", "a": "COPO"}, {"q": "FRIO: lo contrario de calor", "a": "FRIO"}, {"q": "MUNECO: de nieve, con zanahoria", "a": "MUNECO"}, {"q": "INVIERNO: estación fría", "a": "INVIERNO"}]}}, {"id": "es-desordenadas", "fach": "Palabras", "title": "Palabras desordenadas del invierno", "type": "salat", "levels": {"A": [{"q": "Ordena: BFUNAAD  (Va alrededor del cuello.)", "a": "BUFANDA"}, {"q": "Ordena: TORNIE  (Se desliza por la nieve.)", "a": "TRINEO"}, {"q": "Ordena: CNAEEMHI  (Sale humo y calienta la casa.)", "a": "CHIMENEA"}, {"q": "Ordena: MNCEUO  (De nieve, con nariz de zanahoria.)", "a": "MUNECO"}, {"q": "Ordena: CLTECOOAH  (Bebida caliente y dulce.)", "a": "CHOCOLATE"}, {"q": "Ordena: PAIJNEAT  (Se hace sobre hielo.)", "a": "PATINAJE"}, {"q": "Ordena: GTNEASU  (Calientan las manos.)", "a": "GUANTES"}, {"q": "Ordena: INENRIVO  (La estación del frío.)", "a": "INVIERNO"}], "B": [{"q": "Ordena: BFUNAAD  (Va alrededor del cuello.)", "a": "BUFANDA"}, {"q": "Ordena: TORNIE  (Se desliza por la nieve.)", "a": "TRINEO"}, {"q": "Ordena: CNAEEMHI  (Sale humo y calienta la casa.)", "a": "CHIMENEA"}, {"q": "Ordena: MNCEUO  (De nieve, con nariz de zanahoria.)", "a": "MUNECO"}, {"q": "Ordena: CLTECOOAH  (Bebida caliente y dulce.)", "a": "CHOCOLATE"}, {"q": "Ordena: PAIJNEAT  (Se hace sobre hielo.)", "a": "PATINAJE"}, {"q": "Ordena: GTNEASU  (Calientan las manos.)", "a": "GUANTES"}, {"q": "Ordena: INENRIVO  (La estación del frío.)", "a": "INVIERNO"}], "C": [{"q": "Ordena: BFUNAAD  (Va alrededor del cuello.)", "a": "BUFANDA"}, {"q": "Ordena: TORNIE  (Se desliza por la nieve.)", "a": "TRINEO"}, {"q": "Ordena: CNAEEMHI  (Sale humo y calienta la casa.)", "a": "CHIMENEA"}, {"q": "Ordena: MNCEUO  (De nieve, con nariz de zanahoria.)", "a": "MUNECO"}, {"q": "Ordena: CLTECOOAH  (Bebida caliente y dulce.)", "a": "CHOCOLATE"}, {"q": "Ordena: PAIJNEAT  (Se hace sobre hielo.)", "a": "PATINAJE"}, {"q": "Ordena: GTNEASU  (Calientan las manos.)", "a": "GUANTES"}, {"q": "Ordena: INENRIVO  (La estación del frío.)", "a": "INVIERNO"}]}}, {"id": "mathe-schneemann", "fach": "Números", "title": "Pintar por números: muñeco de nieve", "type": "mal", "mal": {"art": ["SSSKKKKSSS", "SSSKKKKSSS", "SSKKKKKKSS", "SSSWWWWSSS", "SSWKWWKWSS", "SSWWOOWWSS", "SSWRRRRWSS", "SWWWKWWWWS", "SWWWWWWWWS", "SSWWWWWWSS"], "cols": {"S": {"n": "azul claro", "h": "#9fd3f0"}, "W": {"n": "dejar en blanco", "h": "#ffffff"}, "K": {"n": "negro", "h": "#2b2b2b"}, "O": {"n": "naranja", "h": "#f39c12"}, "R": {"n": "rojo", "h": "#d63a3a"}}, "res": {"A": {"S": 10, "W": 12, "K": 15, "O": 8, "R": 9}, "B": {"S": 24, "W": 36, "K": 48, "O": 18, "R": 30}, "C": {"S": 56, "W": 72, "K": 84, "O": 45, "R": 64}}, "tasks": {"A": [["15 - 5", "18 - 8", "2 + 8", "11 + 4", "17 - 2", "19 - 4", "17 - 2", "2 + 8", "5 + 5", "8 + 2"], ["12 - 2", "6 + 4", "3 + 7", "8 + 7", "16 - 1", "14 + 1", "16 - 1", "9 + 1", "2 + 8", "19 - 9"], ["1 + 9", "15 - 5", "10 + 5", "16 - 1", "3 + 12", "20 - 5", "18 - 3", "3 + 12", "7 + 3", "19 - 9"], ["19 - 9", "2 + 8", "16 - 6", "15 - 3", "14 - 2", "13 - 1", "4 + 8", "2 + 8", "1 + 9", "17 - 7"], ["12 - 2", "18 - 8", "2 + 10", "6 + 9", "3 + 9", "5 + 7", "18 - 3", "6 + 6", "11 - 1", "1 + 9"], ["4 + 6", "4 + 6", "2 + 10", "19 - 7", "6 + 2", "18 - 10", "16 - 4", "15 - 3", "9 + 1", "11 - 1"], ["7 + 3", "7 + 3", "5 + 7", "6 + 3", "3 + 6", "4 + 5", "1 + 8", "3 + 9", "3 + 7", "16 - 6"], ["6 + 4", "19 - 7", "14 - 2", "17 - 5", "17 - 2", "20 - 8", "13 - 1", "15 - 3", "1 + 11", "4 + 6"], ["2 + 8", "9 + 3", "20 - 8", "5 + 7", "7 + 5", "5 + 7", "1 + 11", "13 - 1", "9 + 3", "3 + 7"], ["2 + 8", "7 + 3", "16 - 4", "3 + 9", "5 + 7", "11 + 1", "19 - 7", "19 - 7", "2 + 8", "14 - 4"]], "B": [["8 × 3", "48 : 2", "3 × 8", "66 - 18", "14 + 34", "96 : 2", "96 : 2", "48 : 2", "72 : 3", "3 × 8"], ["12 × 2", "30 - 6", "8 × 3", "26 + 22", "96 : 2", "70 - 22", "6 × 8", "2 + 22", "44 - 20", "57 - 33"], ["72 : 3", "8 × 3", "18 + 30", "3 × 16", "2 × 24", "8 + 40", "56 - 8", "3 × 16", "6 × 4", "8 × 3"], ["72 : 3", "2 × 12", "64 - 40", "72 : 2", "74 - 38", "6 × 6", "72 : 2", "2 × 12", "96 : 4", "12 × 2"], ["3 + 21", "54 - 30", "4 × 9", "96 : 2", "55 - 19", "100 - 64", "33 + 15", "72 : 2", "42 - 18", "48 : 2"], ["82 - 58", "6 × 4", "4 × 9", "6 × 6", "72 : 4", "90 : 5", "72 : 2", "28 + 8", "84 - 60", "12 × 2"], ["96 : 4", "12 × 2", "5 + 31", "6 × 5", "12 + 18", "75 - 45", "60 : 2", "12 × 3", "96 : 4", "8 × 3"], ["2 × 12", "6 × 6", "20 + 16", "12 × 3", "96 : 2", "19 + 17", "4 × 9", "12 × 3", "4 × 9", "48 : 2"], ["72 : 3", "72 : 2", "18 + 18", "3 × 12", "12 × 3", "72 : 2", "3 × 12", "12 × 3", "6 × 6", "42 - 18"], ["20 + 4", "19 + 5", "3 × 12", "79 - 43", "50 - 14", "2 × 18", "3 × 12", "32 + 4", "42 - 18", "27 - 3"]], "C": [["7 × 4 + 28", "(6 + 2) × 7", "9 × 5 + 11", "(33 + 9) × 2", "(27 + 15) × 2", "(12 + 9) × 4", "(12 + 16) × 3", "9 × 6 + 2", "(1 + 6) × 8", "(2 + 6) × 7"], ["5 × 7 + 21", "6 × 7 + 14", "4 × 9 + 20", "(2 + 10) × 7", "(9 + 3) × 7", "(1 + 20) × 4", "12 × 5 + 24", "6 × 5 + 26", "5 × 6 + 26", "7 × 4 + 28"], ["(3 + 4) × 8", "(12 + 2) × 4", "10 × 6 + 24", "(11 + 1) × 7", "(28 + 14) × 2", "10 × 6 + 24", "(1 + 11) × 7", "(5 + 16) × 4", "10 × 8 - 24", "(4 + 10) × 4"], ["(3 + 11) × 4", "12 × 3 + 20", "(4 + 3) × 8", "(6 + 2) × 9", "(4 + 4) × 9", "10 × 8 - 8", "(5 + 19) × 3", "5 × 7 + 21", "10 × 7 - 14", "(2 + 5) × 8"], ["(13 + 1) × 4", "(3 + 5) × 7", "11 × 6 + 6", "(12 + 2) × 6", "(35 + 1) × 2", "(5 + 3) × 9", "(7 + 21) × 3", "(10 + 2) × 6", "9 × 8 - 16", "(2 + 12) × 4"], ["10 × 6 - 4", "(1 + 6) × 8", "(16 + 2) × 4", "(1 + 8) × 8", "7 × 3 + 24", "44 : 4 + 34", "(16 + 20) × 2", "(7 + 1) × 9", "(2 + 6) × 7", "(4 + 10) × 4"], ["8 × 4 + 24", "(1 + 27) × 2", "(17 + 1) × 4", "7 × 7 + 15", "(5 + 3) × 8", "(16 + 16) × 2", "(24 + 8) × 2", "7 × 6 + 30", "(3 + 4) × 8", "(1 + 13) × 4"], ["12 × 5 - 4", "(13 + 23) × 2", "(7 + 5) × 6", "11 × 8 - 16", "(22 + 6) × 3", "(5 + 7) × 6", "(9 + 15) × 3", "(7 + 1) × 9", "(5 + 19) × 3", "(3 + 4) × 8"], ["7 × 7 + 7", "(8 + 4) × 6", "(8 + 1) × 8", "(34 + 2) × 2", "(3 + 9) × 6", "10 × 6 + 12", "(10 + 2) × 6", "(6 + 18) × 3", "(5 + 7) × 6", "7 × 5 + 21"], ["(14 + 14) × 2", "(5 + 3) × 7", "(11 + 1) × 6", "(32 + 4) × 2", "(13 + 11) × 3", "(7 + 2) × 8", "8 × 6 + 24", "(3 + 9) × 6", "(6 + 1) × 8", "6 × 9 + 2"]]}}, "levels": {"A": [{"q": "Rechne: 15 - 5", "a": "10"}, {"q": "Rechne: 6 + 4", "a": "10"}, {"q": "Rechne: 10 + 5", "a": "15"}, {"q": "Rechne: 15 - 3", "a": "12"}, {"q": "Rechne: 3 + 9", "a": "12"}, {"q": "Rechne: 18 - 10", "a": "8"}, {"q": "Rechne: 1 + 8", "a": "9"}, {"q": "Rechne: 15 - 3", "a": "12"}, {"q": "Rechne: 9 + 3", "a": "12"}, {"q": "Rechne: 14 - 4", "a": "10"}], "B": [{"q": "Rechne: 8 × 3", "a": "24"}, {"q": "Rechne: 30 - 6", "a": "24"}, {"q": "Rechne: 18 + 30", "a": "48"}, {"q": "Rechne: 72 : 2", "a": "36"}, {"q": "Rechne: 55 - 19", "a": "36"}, {"q": "Rechne: 90 : 5", "a": "18"}, {"q": "Rechne: 60 : 2", "a": "30"}, {"q": "Rechne: 12 × 3", "a": "36"}, {"q": "Rechne: 6 × 6", "a": "36"}, {"q": "Rechne: 27 - 3", "a": "24"}], "C": [{"q": "Rechne: 7 × 4 + 28", "a": "56"}, {"q": "Rechne: 6 × 7 + 14", "a": "56"}, {"q": "Rechne: 10 × 6 + 24", "a": "84"}, {"q": "Rechne: (6 + 2) × 9", "a": "72"}, {"q": "Rechne: (35 + 1) × 2", "a": "72"}, {"q": "Rechne: 44 : 4 + 34", "a": "45"}, {"q": "Rechne: (24 + 8) × 2", "a": "64"}, {"q": "Rechne: (7 + 1) × 9", "a": "72"}, {"q": "Rechne: (5 + 7) × 6", "a": "72"}, {"q": "Rechne: 6 × 9 + 2", "a": "56"}]}}, {"id": "mathe-tanne", "fach": "Números", "title": "Pintar por números: árbol de Navidad", "type": "mal", "mal": {"art": ["SSSSYYSSSS", "SSSSGGSSSS", "SSSGGGGSSS", "SSSGRGGSSS", "SSGGGGRGSS", "SSGRGGGGSS", "SGGGGGGRGS", "SGGRGGGGGS", "SSSSBBSSSS", "SSSSBBSSSS"], "cols": {"S": {"n": "azul claro", "h": "#9fd3f0"}, "G": {"n": "verde", "h": "#2e9e5b"}, "R": {"n": "rojo", "h": "#d63a3a"}, "Y": {"n": "amarillo", "h": "#ffd84d"}, "B": {"n": "marrón", "h": "#8b5a2b"}}, "res": {"A": {"S": 10, "G": 14, "R": 9, "Y": 11, "B": 7}, "B": {"S": 24, "G": 42, "R": 30, "Y": 27, "B": 54}, "C": {"S": 56, "G": 63, "R": 64, "Y": 81, "B": 49}}, "tasks": {"A": [["15 - 5", "18 - 8", "2 + 8", "4 + 6", "18 - 7", "15 - 4", "2 + 8", "5 + 5", "8 + 2", "12 - 2"], ["6 + 4", "3 + 7", "8 + 2", "12 - 2", "12 + 2", "16 - 2", "9 + 1", "2 + 8", "19 - 9", "1 + 9"], ["15 - 5", "6 + 4", "14 - 4", "19 - 5", "20 - 6", "5 + 9", "3 + 11", "7 + 3", "19 - 9", "19 - 9"], ["2 + 8", "16 - 6", "13 - 3", "15 - 1", "10 - 1", "4 + 10", "2 + 12", "1 + 9", "17 - 7", "12 - 2"], ["18 - 8", "2 + 8", "6 + 8", "3 + 11", "5 + 9", "17 - 3", "6 + 3", "15 - 1", "1 + 9", "4 + 6"], ["4 + 6", "2 + 8", "19 - 5", "19 - 10", "5 + 9", "15 - 1", "19 - 5", "16 - 2", "13 - 3", "9 + 1"], ["11 - 1", "7 + 7", "7 + 7", "5 + 9", "13 + 1", "19 - 5", "18 - 4", "20 - 11", "5 + 9", "15 - 5"], ["9 + 1", "9 + 5", "17 - 3", "12 - 3", "11 + 3", "20 - 6", "12 + 2", "18 - 4", "15 - 1", "15 - 5"], ["13 - 3", "18 - 8", "11 - 1", "13 - 3", "1 + 6", "2 + 5", "2 + 8", "9 + 1", "18 - 8", "5 + 5"], ["7 + 3", "5 + 5", "1 + 9", "11 - 1", "5 + 2", "2 + 5", "2 + 8", "7 + 3", "20 - 10", "3 + 7"]], "B": [["8 × 3", "48 : 2", "3 × 8", "59 - 35", "8 + 19", "54 : 2", "48 : 2", "48 : 2", "72 : 3", "3 × 8"], ["12 × 2", "30 - 6", "8 × 3", "14 + 10", "84 : 2", "64 - 22", "6 × 4", "2 + 22", "44 - 20", "57 - 33"], ["72 : 3", "8 × 3", "10 + 14", "3 × 14", "2 × 21", "8 + 34", "50 - 8", "3 × 8", "6 × 4", "8 × 3"], ["72 : 3", "2 × 12", "64 - 40", "84 : 2", "88 - 58", "6 × 7", "2 × 21", "96 : 4", "12 × 2", "3 + 21"], ["54 - 30", "4 × 6", "84 : 2", "61 - 19", "47 - 5", "7 × 6", "48 - 18", "84 : 2", "82 - 58", "6 × 4"], ["4 × 6", "6 × 4", "84 : 2", "90 : 3", "84 : 2", "28 + 14", "73 - 31", "6 × 7", "3 + 21", "6 × 4"], ["12 + 12", "65 - 23", "84 : 2", "6 × 7", "84 : 2", "20 + 22", "2 × 21", "90 : 3", "6 × 7", "10 + 14"], ["4 × 6", "6 × 7", "2 × 21", "90 : 3", "84 : 2", "18 + 24", "3 × 14", "7 × 6", "3 × 14", "12 × 2"], ["6 × 4", "42 - 18", "20 + 4", "19 + 5", "3 × 18", "97 - 43", "50 - 26", "2 × 12", "3 × 8", "17 + 7"], ["42 - 18", "27 - 3", "8 × 3", "2 + 22", "25 + 29", "2 × 27", "12 × 2", "8 × 3", "2 × 12", "4 × 6"]], "C": [["7 × 4 + 28", "(6 + 2) × 7", "9 × 5 + 11", "3 × 9 + 29", "(17 + 10) × 3", "(14 + 13) × 3", "(3 + 5) × 7", "(6 + 8) × 4", "9 × 6 + 2", "(1 + 6) × 8"], ["(2 + 6) × 7", "5 × 7 + 21", "6 × 7 + 14", "4 × 9 + 20", "(5 + 2) × 9", "(1 + 8) × 7", "6 × 5 + 26", "5 × 6 + 26", "7 × 4 + 28", "(3 + 4) × 8"], ["(12 + 2) × 4", "(6 + 1) × 8", "9 × 4 + 20", "7 × 6 + 21", "(6 + 1) × 9", "11 × 5 + 8", "(3 + 6) × 7", "10 × 8 - 24", "(4 + 10) × 4", "(3 + 11) × 4"], ["12 × 3 + 20", "(4 + 3) × 8", "(5 + 23) × 2", "(14 + 7) × 3", "(5 + 27) × 2", "5 × 7 + 28", "10 × 6 + 3", "10 × 7 - 14", "(2 + 5) × 8", "(13 + 1) × 4"], ["(3 + 5) × 7", "(6 + 1) × 8", "(19 + 2) × 3", "(5 + 2) × 9", "8 × 5 + 23", "(7 + 14) × 3", "(10 + 6) × 4", "9 × 8 - 9", "(2 + 12) × 4", "10 × 6 - 4"], ["(1 + 6) × 8", "9 × 7 - 7", "(8 + 1) × 7", "(7 + 1) × 8", "(8 + 13) × 3", "11 × 6 - 3", "(6 + 1) × 9", "(3 + 6) × 7", "(4 + 10) × 4", "8 × 4 + 24"], ["(1 + 27) × 2", "(2 + 7) × 7", "(7 + 2) × 7", "(7 + 14) × 3", "(16 + 5) × 3", "(7 + 14) × 3", "(2 + 7) × 7", "(2 + 14) × 4", "(6 + 1) × 9", "12 × 5 - 4"], ["(18 + 10) × 2", "(18 + 3) × 3", "(5 + 4) × 7", "(25 + 7) × 2", "(3 + 4) × 9", "(5 + 16) × 3", "(6 + 3) × 7", "7 × 7 + 14", "(8 + 1) × 7", "(6 + 1) × 8"], ["(17 + 11) × 2", "(2 + 5) × 8", "12 × 6 - 16", "(5 + 2) × 8", "(2 + 5) × 7", "(3 + 4) × 7", "7 × 5 + 21", "(14 + 14) × 2", "(5 + 3) × 7", "(6 + 1) × 8"], ["(21 + 7) × 2", "4 × 7 + 28", "(3 + 4) × 8", "(3 + 4) × 8", "40 : 4 + 39", "(3 + 4) × 7", "(4 + 3) × 8", "10 × 5 + 6", "6 × 9 + 2", "10 × 8 - 24"]]}}, "levels": {"A": [{"q": "Rechne: 15 - 5", "a": "10"}, {"q": "Rechne: 3 + 7", "a": "10"}, {"q": "Rechne: 14 - 4", "a": "10"}, {"q": "Rechne: 15 - 1", "a": "14"}, {"q": "Rechne: 5 + 9", "a": "14"}, {"q": "Rechne: 15 - 1", "a": "14"}, {"q": "Rechne: 18 - 4", "a": "14"}, {"q": "Rechne: 18 - 4", "a": "14"}, {"q": "Rechne: 18 - 8", "a": "10"}, {"q": "Rechne: 3 + 7", "a": "10"}], "B": [{"q": "Rechne: 8 × 3", "a": "24"}, {"q": "Rechne: 30 - 6", "a": "24"}, {"q": "Rechne: 10 + 14", "a": "24"}, {"q": "Rechne: 84 : 2", "a": "42"}, {"q": "Rechne: 47 - 5", "a": "42"}, {"q": "Rechne: 28 + 14", "a": "42"}, {"q": "Rechne: 2 × 21", "a": "42"}, {"q": "Rechne: 7 × 6", "a": "42"}, {"q": "Rechne: 3 × 8", "a": "24"}, {"q": "Rechne: 4 × 6", "a": "24"}], "C": [{"q": "Rechne: 7 × 4 + 28", "a": "56"}, {"q": "Rechne: 5 × 7 + 21", "a": "56"}, {"q": "Rechne: 9 × 4 + 20", "a": "56"}, {"q": "Rechne: (14 + 7) × 3", "a": "63"}, {"q": "Rechne: 8 × 5 + 23", "a": "63"}, {"q": "Rechne: 11 × 6 - 3", "a": "63"}, {"q": "Rechne: (2 + 7) × 7", "a": "63"}, {"q": "Rechne: 7 × 7 + 14", "a": "63"}, {"q": "Rechne: (5 + 3) × 7", "a": "56"}, {"q": "Rechne: 10 × 8 - 24", "a": "56"}]}}, {"id": "mathe-pinguin", "fach": "Números", "title": "Pintar por números: pingüino", "type": "mal", "mal": {"art": ["SSSKKKKSSS", "SSKKKKKKSS", "SSKWKKWKSS", "SSKKOOKKSS", "SKKWWWWKKS", "SKKWWWWKKS", "SKKWWWWKKS", "SSKWWWWKSS", "SSSKKKKSSS", "SSOOSSOOSS"], "cols": {"S": {"n": "azul claro", "h": "#9fd3f0"}, "K": {"n": "negro", "h": "#2b2b2b"}, "W": {"n": "dejar en blanco", "h": "#ffffff"}, "O": {"n": "naranja", "h": "#f39c12"}}, "res": {"A": {"S": 10, "K": 15, "W": 12, "O": 8}, "B": {"S": 24, "K": 48, "W": 36, "O": 18}, "C": {"S": 56, "K": 84, "W": 72, "O": 45}}, "tasks": {"A": [["15 - 5", "18 - 8", "2 + 8", "11 + 4", "17 - 2", "19 - 4", "17 - 2", "2 + 8", "5 + 5", "8 + 2"], ["12 - 2", "6 + 4", "3 + 12", "8 + 7", "16 - 1", "14 + 1", "16 - 1", "9 + 6", "2 + 8", "19 - 9"], ["1 + 9", "15 - 5", "10 + 5", "14 - 2", "3 + 12", "20 - 5", "17 - 5", "3 + 12", "7 + 3", "19 - 9"], ["19 - 9", "2 + 8", "18 - 3", "17 - 2", "10 - 2", "9 - 1", "4 + 11", "2 + 13", "1 + 9", "17 - 7"], ["12 - 2", "19 - 4", "2 + 13", "6 + 6", "3 + 9", "5 + 7", "18 - 6", "6 + 9", "16 - 1", "1 + 9"], ["4 + 6", "13 + 2", "2 + 13", "19 - 7", "10 + 2", "10 + 2", "16 - 4", "17 - 2", "14 + 1", "8 + 2"], ["3 + 7", "10 + 5", "4 + 11", "17 - 5", "10 + 2", "9 + 3", "20 - 8", "17 - 2", "11 + 4", "8 + 2"], ["19 - 9", "1 + 9", "14 + 1", "11 + 1", "18 - 6", "11 + 1", "7 + 5", "16 - 1", "15 - 5", "13 - 3"], ["18 - 8", "11 - 1", "13 - 3", "1 + 14", "4 + 11", "11 + 4", "8 + 7", "8 + 2", "5 + 5", "7 + 3"], ["5 + 5", "1 + 9", "9 - 1", "5 + 3", "3 + 7", "2 + 8", "4 + 4", "18 - 10", "3 + 7", "5 + 5"]], "B": [["8 × 3", "48 : 2", "3 × 8", "66 - 18", "14 + 34", "96 : 2", "96 : 2", "48 : 2", "72 : 3", "3 × 8"], ["12 × 2", "30 - 6", "8 × 6", "26 + 22", "96 : 2", "70 - 22", "6 × 8", "44 + 4", "9 + 15", "48 : 2"], ["57 - 33", "72 : 3", "8 × 6", "18 + 18", "3 × 16", "2 × 24", "8 + 28", "56 - 8", "3 × 8", "6 × 4"], ["8 × 3", "72 : 3", "2 × 24", "69 - 21", "54 : 3", "93 - 75", "6 × 8", "96 : 2", "2 × 12", "96 : 4"], ["12 × 2", "4 + 44", "64 - 16", "4 × 9", "72 : 2", "55 - 19", "100 - 64", "33 + 15", "96 : 2", "42 - 18"], ["48 : 2", "90 - 42", "4 × 12", "6 × 6", "4 × 9", "9 × 4", "9 × 4", "8 × 6", "2 × 24", "3 × 8"], ["4 × 6", "96 : 2", "5 + 43", "6 × 6", "22 + 14", "59 - 23", "72 : 2", "12 × 4", "96 : 2", "72 : 3"], ["11 + 13", "2 × 12", "96 : 2", "12 × 3", "72 : 2", "19 + 17", "4 × 9", "12 × 4", "4 × 6", "48 : 2"], ["72 : 3", "72 : 3", "10 + 14", "3 × 16", "12 × 4", "96 : 2", "3 × 16", "12 × 2", "6 × 4", "42 - 18"], ["20 + 4", "19 + 5", "3 × 6", "41 - 23", "84 - 60", "13 + 11", "21 - 3", "3 × 6", "45 - 21", "17 + 7"]], "C": [["7 × 4 + 28", "(6 + 2) × 7", "9 × 5 + 11", "(33 + 9) × 2", "(27 + 15) × 2", "(12 + 9) × 4", "(12 + 16) × 3", "9 × 6 + 2", "(1 + 6) × 8", "(2 + 6) × 7"], ["5 × 7 + 21", "6 × 7 + 14", "(2 + 10) × 7", "(9 + 3) × 7", "(1 + 20) × 4", "12 × 5 + 24", "12 × 9 - 24", "12 × 5 + 24", "(3 + 4) × 8", "(12 + 2) × 4"], ["(6 + 1) × 8", "9 × 4 + 20", "9 × 8 + 12", "7 × 6 + 30", "(1 + 11) × 7", "(5 + 16) × 4", "10 × 8 - 8", "(7 + 21) × 3", "(3 + 11) × 4", "12 × 3 + 20"], ["(4 + 3) × 8", "(5 + 23) × 2", "(14 + 14) × 3", "(5 + 23) × 3", "5 × 7 + 10", "55 : 5 + 34", "(7 + 5) × 7", "12 × 9 - 24", "(13 + 1) × 4", "(3 + 5) × 7"], ["(6 + 1) × 8", "(38 + 4) × 2", "(7 + 5) × 7", "10 × 5 + 22", "(7 + 17) × 3", "(10 + 2) × 6", "9 × 7 + 9", "(4 + 8) × 7", "(5 + 7) × 7", "9 × 7 - 7"], ["(4 + 4) × 7", "(1 + 11) × 7", "(16 + 26) × 2", "(7 + 1) × 9", "(6 + 12) × 4", "(2 + 6) × 9", "(4 + 4) × 9", "(20 + 1) × 4", "(10 + 2) × 7", "(16 + 12) × 2"], ["(12 + 2) × 4", "(7 + 5) × 7", "(8 + 13) × 4", "(13 + 23) × 2", "(7 + 5) × 6", "11 × 8 - 16", "(22 + 2) × 3", "(5 + 9) × 6", "(25 + 3) × 3", "(6 + 2) × 7"], ["(3 + 11) × 4", "(3 + 4) × 8", "(8 + 6) × 6", "(8 + 1) × 8", "(34 + 2) × 2", "(3 + 9) × 6", "10 × 6 + 12", "(10 + 4) × 6", "(3 + 11) × 4", "(3 + 4) × 8"], ["7 × 5 + 21", "(14 + 14) × 2", "(5 + 3) × 7", "(11 + 3) × 6", "(41 + 1) × 2", "(5 + 9) × 6", "(5 + 9) × 6", "(3 + 4) × 8", "(4 + 3) × 8", "10 × 5 + 6"], ["6 × 9 + 2", "10 × 8 - 24", "(6 + 9) × 3", "60 : 6 + 35", "8 × 5 + 16", "(2 + 5) × 8", "(8 + 1) × 5", "60 : 6 + 35", "(20 + 8) × 2", "(7 + 1) × 7"]]}}, "levels": {"A": [{"q": "Rechne: 15 - 5", "a": "10"}, {"q": "Rechne: 6 + 4", "a": "10"}, {"q": "Rechne: 10 + 5", "a": "15"}, {"q": "Rechne: 17 - 2", "a": "15"}, {"q": "Rechne: 3 + 9", "a": "12"}, {"q": "Rechne: 10 + 2", "a": "12"}, {"q": "Rechne: 20 - 8", "a": "12"}, {"q": "Rechne: 16 - 1", "a": "15"}, {"q": "Rechne: 5 + 5", "a": "10"}, {"q": "Rechne: 5 + 5", "a": "10"}], "B": [{"q": "Rechne: 8 × 3", "a": "24"}, {"q": "Rechne: 30 - 6", "a": "24"}, {"q": "Rechne: 8 × 6", "a": "48"}, {"q": "Rechne: 69 - 21", "a": "48"}, {"q": "Rechne: 72 : 2", "a": "36"}, {"q": "Rechne: 9 × 4", "a": "36"}, {"q": "Rechne: 72 : 2", "a": "36"}, {"q": "Rechne: 12 × 4", "a": "48"}, {"q": "Rechne: 6 × 4", "a": "24"}, {"q": "Rechne: 17 + 7", "a": "24"}], "C": [{"q": "Rechne: 7 × 4 + 28", "a": "56"}, {"q": "Rechne: 6 × 7 + 14", "a": "56"}, {"q": "Rechne: 9 × 8 + 12", "a": "84"}, {"q": "Rechne: (5 + 23) × 3", "a": "84"}, {"q": "Rechne: (7 + 17) × 3", "a": "72"}, {"q": "Rechne: (2 + 6) × 9", "a": "72"}, {"q": "Rechne: (22 + 2) × 3", "a": "72"}, {"q": "Rechne: (10 + 4) × 6", "a": "84"}, {"q": "Rechne: (4 + 3) × 8", "a": "56"}, {"q": "Rechne: (7 + 1) × 7", "a": "56"}]}}, {"id": "mathe-rakete", "fach": "Números", "title": "Pintar por números: cohete de Nochevieja", "type": "mal", "mal": {"art": ["SSSSRRSSSS", "SSSRRRRSSS", "SSWWWWWWSS", "SSWWBBWWSS", "SSWWBBWWSS", "SSWWWWWWSS", "SRRWWWWRRS", "SRRSYYSRRS", "SSSYYYYSSS", "SSSSYYSSSS"], "cols": {"S": {"n": "azul claro", "h": "#9fd3f0"}, "R": {"n": "rojo", "h": "#d63a3a"}, "W": {"n": "dejar en blanco", "h": "#ffffff"}, "B": {"n": "azul", "h": "#2f7fd1"}, "Y": {"n": "amarillo", "h": "#ffd84d"}}, "res": {"A": {"S": 10, "R": 9, "W": 12, "B": 7, "Y": 11}, "B": {"S": 24, "R": 30, "W": 36, "B": 54, "Y": 27}, "C": {"S": 56, "R": 64, "W": 72, "B": 49, "Y": 81}}, "tasks": {"A": [["15 - 5", "18 - 8", "2 + 8", "4 + 6", "16 - 7", "13 - 4", "2 + 8", "5 + 5", "8 + 2", "12 - 2"], ["6 + 4", "3 + 7", "8 + 2", "11 - 2", "2 + 7", "4 + 5", "11 - 2", "19 - 9", "1 + 9", "15 - 5"], ["6 + 4", "14 - 4", "14 - 2", "19 - 7", "8 + 4", "17 - 5", "9 + 3", "2 + 10", "16 - 6", "13 - 3"], ["12 - 2", "11 - 1", "4 + 8", "2 + 10", "6 + 1", "17 - 10", "15 - 3", "8 + 4", "2 + 8", "6 + 4"], ["3 + 7", "5 + 5", "18 - 6", "6 + 6", "8 - 1", "1 + 6", "4 + 8", "4 + 8", "2 + 8", "20 - 10"], ["20 - 10", "5 + 5", "13 - 1", "16 - 4", "15 - 3", "9 + 3", "13 - 1", "7 + 5", "7 + 3", "5 + 5"], ["9 + 1", "18 - 9", "17 - 8", "15 - 3", "11 + 1", "8 + 4", "13 - 1", "3 + 6", "3 + 6", "16 - 6"], ["6 + 4", "16 - 7", "11 - 2", "15 - 5", "14 - 3", "19 - 8", "11 - 1", "12 - 3", "1 + 8", "4 + 6"], ["2 + 8", "9 + 1", "18 - 8", "5 + 6", "7 + 4", "5 + 6", "1 + 10", "11 - 1", "9 + 1", "3 + 7"], ["2 + 8", "7 + 3", "20 - 10", "3 + 7", "5 + 6", "10 + 1", "8 + 2", "6 + 4", "4 + 6", "9 + 1"]], "B": [["8 × 3", "48 : 2", "3 × 8", "59 - 35", "8 + 22", "60 : 2", "48 : 2", "48 : 2", "72 : 3", "3 × 8"], ["12 × 2", "30 - 6", "8 × 3", "14 + 16", "60 : 2", "73 - 43", "6 × 5", "2 + 22", "44 - 20", "57 - 33"], ["72 : 3", "8 × 3", "18 + 18", "3 × 12", "2 × 18", "8 + 28", "44 - 8", "3 × 12", "6 × 4", "8 × 3"], ["72 : 3", "2 × 12", "57 - 21", "72 : 2", "92 - 38", "9 × 6", "72 : 2", "2 × 18", "96 : 4", "12 × 2"], ["3 + 21", "54 - 30", "4 × 9", "72 : 2", "73 - 19", "59 - 5", "9 × 4", "3 × 12", "37 - 13", "82 - 58"], ["6 × 4", "4 × 6", "6 × 6", "72 : 2", "72 : 2", "72 : 2", "28 + 8", "67 - 31", "12 × 2", "96 : 4"], ["12 × 2", "3 + 27", "6 × 5", "22 + 14", "59 - 23", "72 : 2", "12 × 3", "90 : 3", "90 : 3", "11 + 13"], ["2 × 12", "90 : 3", "10 × 3", "72 : 3", "10 + 17", "9 × 3", "12 × 2", "5 × 6", "60 : 2", "72 : 3"], ["72 : 3", "10 + 14", "3 × 8", "9 × 3", "3 × 9", "9 × 3", "3 × 9", "48 : 2", "20 + 4", "19 + 5"], ["3 × 8", "47 - 23", "84 - 60", "13 + 11", "30 - 3", "3 × 9", "45 - 21", "17 + 7", "48 : 2", "3 + 21"]], "C": [["7 × 4 + 28", "(6 + 2) × 7", "9 × 5 + 11", "3 × 9 + 29", "(17 + 15) × 2", "(1 + 7) × 8", "(2 + 6) × 7", "(6 + 1) × 8", "11 × 7 - 21", "9 × 6 + 2"], ["(1 + 6) × 8", "(2 + 6) × 7", "5 × 7 + 21", "6 × 7 + 22", "4 × 9 + 28", "(5 + 3) × 8", "(12 + 4) × 4", "(1 + 6) × 8", "5 × 6 + 26", "7 × 4 + 28"], ["(3 + 4) × 8", "(12 + 2) × 4", "10 × 6 + 12", "(8 + 1) × 8", "7 × 6 + 30", "(1 + 8) × 8", "(5 + 13) × 4", "10 × 8 - 8", "(4 + 10) × 4", "(3 + 11) × 4"], ["12 × 3 + 20", "(4 + 3) × 8", "(6 + 2) × 9", "(4 + 4) × 9", "4 × 5 + 29", "108 : 9 + 37", "10 × 8 - 8", "(5 + 19) × 3", "5 × 7 + 21", "10 × 7 - 14"], ["(2 + 5) × 8", "(13 + 1) × 4", "(11 + 7) × 4", "11 × 6 + 6", "27 : 3 + 40", "50 : 5 + 39", "(7 + 5) × 6", "(35 + 1) × 2", "(1 + 6) × 8", "8 × 5 + 16"], ["(4 + 10) × 4", "(5 + 2) × 8", "9 × 7 + 9", "(4 + 5) × 8", "(5 + 4) × 8", "(16 + 2) × 4", "(1 + 8) × 8", "(16 + 20) × 2", "11 × 6 - 10", "(5 + 2) × 8"], ["(4 + 10) × 4", "(6 + 2) × 8", "(3 + 13) × 4", "(2 + 6) × 9", "(4 + 4) × 9", "(17 + 1) × 4", "7 × 7 + 23", "(5 + 3) × 8", "(16 + 16) × 2", "(12 + 2) × 4"], ["7 × 6 + 14", "(4 + 4) × 8", "(4 + 12) × 4", "12 × 5 - 4", "(18 + 9) × 3", "(22 + 5) × 3", "(3 + 4) × 8", "(25 + 7) × 2", "(3 + 5) × 8", "(3 + 11) × 4"], ["(3 + 4) × 8", "7 × 7 + 7", "(4 + 3) × 8", "(8 + 1) × 9", "(8 + 1) × 9", "(3 + 6) × 9", "12 × 6 + 9", "(5 + 2) × 8", "(3 + 11) × 4", "(3 + 4) × 8"], ["7 × 5 + 21", "(14 + 14) × 2", "(5 + 3) × 7", "(6 + 1) × 8", "(21 + 6) × 3", "(5 + 4) × 9", "(3 + 4) × 8", "(3 + 4) × 8", "(4 + 3) × 8", "10 × 5 + 6"]]}}, "levels": {"A": [{"q": "Rechne: 15 - 5", "a": "10"}, {"q": "Rechne: 3 + 7", "a": "10"}, {"q": "Rechne: 14 - 2", "a": "12"}, {"q": "Rechne: 2 + 10", "a": "12"}, {"q": "Rechne: 8 - 1", "a": "7"}, {"q": "Rechne: 9 + 3", "a": "12"}, {"q": "Rechne: 13 - 1", "a": "12"}, {"q": "Rechne: 12 - 3", "a": "9"}, {"q": "Rechne: 9 + 1", "a": "10"}, {"q": "Rechne: 9 + 1", "a": "10"}], "B": [{"q": "Rechne: 8 × 3", "a": "24"}, {"q": "Rechne: 30 - 6", "a": "24"}, {"q": "Rechne: 18 + 18", "a": "36"}, {"q": "Rechne: 72 : 2", "a": "36"}, {"q": "Rechne: 73 - 19", "a": "54"}, {"q": "Rechne: 72 : 2", "a": "36"}, {"q": "Rechne: 12 × 3", "a": "36"}, {"q": "Rechne: 5 × 6", "a": "30"}, {"q": "Rechne: 20 + 4", "a": "24"}, {"q": "Rechne: 3 + 21", "a": "24"}], "C": [{"q": "Rechne: 7 × 4 + 28", "a": "56"}, {"q": "Rechne: (2 + 6) × 7", "a": "56"}, {"q": "Rechne: 10 × 6 + 12", "a": "72"}, {"q": "Rechne: (4 + 4) × 9", "a": "72"}, {"q": "Rechne: 27 : 3 + 40", "a": "49"}, {"q": "Rechne: (16 + 2) × 4", "a": "72"}, {"q": "Rechne: 7 × 7 + 23", "a": "72"}, {"q": "Rechne: (25 + 7) × 2", "a": "64"}, {"q": "Rechne: (3 + 11) × 4", "a": "56"}, {"q": "Rechne: 10 × 5 + 6", "a": "56"}]}}];
+const EM={"Palabras":"✏️","Números":"🔢"};
+const SUB={A:"Con ayuda",B:"Normal",C:"Reto"};
+const norm=s=>String(s).toLowerCase().trim().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss").replace(/[^a-z0-9]/g,"");
+let cur=null,lvl="A";const $=i=>document.getElementById(i);
+const say=t=>$("say").textContent=t;
+const mk=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+const stage=$("stage"),kb=$("kb");
+function setProg(done,total,label){$("fill").style.width=(total?Math.round(100*done/total):0)+"%";$("prog").textContent=label||(done+" de "+total)}
+function win(msg){say(msg||"¡Muy bien! ¡Eres una campeona del invierno!");$("score").textContent="¡Lo lograste! 🎉";$("medals").textContent="🏆⭐🏆";confetti()}
+const SAME={"Ä":"A","Ö":"O","Ü":"U"};
+const eqL=(typed,exp)=>typed===exp||SAME[exp]===typed;
+const cleanQ=q=>q.replace(/^Nr\. \d+ \([a-z]+, \d+ Buchstaben\): /,"");
+
+["Palabras","Números"].forEach(f=>{const h=document.createElement("h2");h.textContent=EM[f]+" "+f;h.style.cssText="margin:18px 0 8px;font-size:1.05rem";$("cards").appendChild(h);
+ const g=document.createElement("div");g.className="cards";$("cards").appendChild(g);
+ P.filter(p=>p.fach===f).forEach(p=>{const b=document.createElement("button");b.className="card";b.dataset.id=p.id;
+  b.innerHTML='<b>'+p.title+'</b>';b.onclick=()=>{pick(p.id);scrollTo({top:0,behavior:"smooth"})};g.appendChild(b);});});
+
+function pick(id){cur=P.find(p=>p.id===id);history.replaceState(null,"","#"+id);
+ document.querySelectorAll(".card").forEach(b=>b.classList.toggle("on",b.dataset.id===id));
+ const lv=$("lv");lv.innerHTML="";
+ ["A","B","C"].forEach((l,i)=>{const b=document.createElement("button");b.className=l+(l===lvl?" on":"");
+  b.innerHTML="★".repeat(i+1)+"<small>Nivel "+l+" · "+SUB[l]+"</small>";b.onclick=()=>{lvl=l;pick(id)};lv.appendChild(b);});
+ stage.innerHTML="";$("score").textContent="";$("medals").textContent="";setProg(0,0,"");
+ ({cw:rCW,ws:rWS,mal:rMAL,loes:rLOES,salat:rSALAT,code:rCODE,form:rFORM})[cur.type](cur);
+ say("¡Vamos con: "+cur.title+", nivel "+lvl+"!");}
+
+/* ---------- Typer: Zellen und Wörter, Eingabe per Tastatur ---------- */
+function Typer(words,opts){
+ const T={words,w:0,i:0,opts:opts||{}};
+ const cellOf=()=>T.words[T.w].cells[T.i];
+ T.paint=()=>{document.querySelectorAll(".hw,.hc").forEach(e=>e.classList.remove("hw","hc"));
+  if(T.w<0)return;T.words[T.w].cells.forEach(c=>c.el.classList.add("hw"));const c=cellOf();if(c)c.el.classList.add("hc");
+  if(T.opts.onSelect)T.opts.onSelect(T.w,T.i)};
+ T.select=(w,i,focus)=>{T.w=w;T.i=Math.max(0,Math.min(i,T.words[w].cells.length-1));T.paint();if(focus!==false)kb.focus({preventScroll:true})};
+ T.put=ch=>{const c=cellOf();if(!c)return;
+  if(!c.fix){c.val=ch;c.el.firstChild.nodeValue=ch;c.el.classList.remove("bad","good","tip")}
+  if(T.opts.onChange)T.opts.onChange(c);
+  const wd=T.words[T.w];
+  if(T.i<wd.cells.length-1)T.i++;else if(T.opts.onWordEnd)return T.opts.onWordEnd(T);
+  T.paint()};
+ T.back=()=>{let c=cellOf();
+  if(c&&c.val&&!c.fix){c.val="";c.el.firstChild.nodeValue="";c.el.classList.remove("bad","good");if(T.opts.onChange)T.opts.onChange(c);T.paint();return}
+  if(T.i>0){T.i--;c=cellOf();if(!c.fix){c.val="";c.el.firstChild.nodeValue="";c.el.classList.remove("bad","good");if(T.opts.onChange)T.opts.onChange(c)}T.paint()}};
+ T.move=d=>{const n=T.words[T.w].cells.length;T.i=Math.max(0,Math.min(n-1,T.i+d));T.paint()};
+ T.active=true;T.stop=()=>{T.active=false};
+ CURT=T;return T}
+let CURT=null;
+kb.addEventListener("input",()=>{const v=kb.value;kb.value="";if(!CURT||!CURT.active)return;
+ for(const ch of v){if(/[A-Za-zÄÖÜäöüßñÑ]/.test(ch))CURT.put(ch==="ß"?"ß":ch.toLocaleUpperCase("de"))}});
+kb.addEventListener("keydown",e=>{if(!CURT||!CURT.active)return;
+ if(e.key==="Backspace"){e.preventDefault();CURT.back()}
+ else if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();CURT.move(1)}
+ else if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();CURT.move(-1)}
+ else if(e.key==="Enter"||e.key==="Tab"){if(CURT.opts.onNext){e.preventDefault();CURT.opts.onNext(e.shiftKey?-1:1)}}});
+function cellEl(cls){const el=mk("div","cell"+(cls?" "+cls:""));el.appendChild(document.createTextNode(""));return el}
+function csFor(cols,max,pad){const w=Math.min(stage.clientWidth||340,640)-(pad||6);return Math.max(18,Math.min(max,Math.floor((w-(cols-1)*2)/cols)))}
+
+/* ---------- Kreuzworträtsel ---------- */
+function rCW(d){
+ const cw=d.cw,items=d.levels[lvl],gridEl=mk("div","cwgrid");
+ const cs=csFor(cw.cols,40);gridEl.style.cssText="--cs:"+cs+"px;grid-template-columns:repeat("+cw.cols+","+cs+"px)";
+ const map={};const words=cw.words.map((w,i)=>({w,i,cells:[],clue:cleanQ(items[i].q),len:w.a.length}));
+ words.forEach(wd=>{const w=wd.w;for(let k=0;k<w.a.length;k++){const r=w.r+(w.d==="V"?k:0),c=w.c+(w.d==="H"?k:0),key=r+","+c;
+  let cell=map[key];if(!cell){cell=map[key]={r,c,exp:w.a[k],val:"",el:cellEl(),words:[]};}
+  cell.words.push(wd);wd.cells.push(cell)}});
+ const starts={};words.forEach(wd=>{starts[wd.w.r+","+wd.w.c]=wd.w.n});
+ for(let r=0;r<cw.rows;r++)for(let c=0;c<cw.cols;c++){const cell=map[r+","+c];
+  if(!cell){gridEl.appendChild(mk("div","cell empty"));continue}
+  const el=cell.el;if(starts[r+","+c]){const n=mk("i",null,starts[r+","+c]);el.appendChild(n)}
+  el.onclick=()=>{const cur0=words[T.w];let wd;
+   if(cell.words.length>1&&cur0.cells.includes(cell)){wd=cell.words.find(x=>x!==cur0)}else wd=cell.words.find(x=>x===cur0)||cell.words[0];
+   T.select(wd.i,wd.cells.indexOf(cell))};
+  gridEl.appendChild(el)}
+ if(lvl==="A")words.forEach(wd=>{const c=wd.cells[0];if(!c.val){c.val=c.exp;c.fix=true;c.el.firstChild.nodeValue=c.exp;c.el.classList.add("fix")}});
+ const bar=mk("div","cluebar");
+ const wrap=mk("div","gridwrap");wrap.appendChild(gridEl);
+ stage.append(bar,wrap);
+ if(lvl!=="C"){const b=mk("div","bank");[...new Set(words.map(x=>x.w.a))].sort().forEach(a=>{const ch=mk("span","chip",a+(lvl==="A"?" ("+a.length+")":""));ch.dataset.a=a;b.appendChild(ch)});stage.append(mk("b",null,"Banco de palabras:"),b)}
+ const cl=mk("div","clues");
+ [["H","Horizontales"],["V","Verticales"]].forEach(([dir,name])=>{cl.appendChild(mk("h3",null,name));
+  words.filter(x=>x.w.d===dir).forEach(wd=>{const e=mk("div","clue");e.dataset.i=wd.i;e.innerHTML="<b>"+wd.w.n+"</b><span></span>";e.lastChild.textContent=wd.clue;e.onclick=()=>T.select(wd.i,firstEmpty(wd));wd.clueEl=e;cl.appendChild(e)})});
+ const btns=mk("div","btns");const bC=mk("button","go","Comprobar"),bT=mk("button","go alt","Pista");btns.append(bT,bC);stage.append(btns,cl);
+ const firstEmpty=wd=>{const i=wd.cells.findIndex(c=>!c.val);return i<0?0:i};
+ const wordOk=wd=>wd.cells.every(c=>c.val&&eqL(c.val,c.exp));
+ const refresh=()=>{let ok=0;words.forEach(wd=>{const o=wordOk(wd);wd.clueEl.classList.toggle("done",o);if(o)ok++;
+  if(lvl!=="C"){const ch=stage.querySelector('.chip[data-a="'+wd.w.a+'"]');if(ch)ch.classList.toggle("done",o)}});
+  setProg(ok,words.length,ok+" de "+words.length+" palabras");return ok};
+ const T=Typer(words,{onSelect:(w)=>{const wd=words[w];bar.innerHTML="<b>"+wd.w.n+" "+(wd.w.d==="H"?"horizontal":"vertical")+"</b> ("+wd.len+" letras): ";bar.appendChild(document.createTextNode(wd.clue));
+   document.querySelectorAll(".clue").forEach(e=>e.classList.toggle("on",+e.dataset.i===w))},
+  onChange:()=>{const ok=refresh();if(ok===words.length)finish()},
+  onWordEnd:t=>{t.paint();},
+  onNext:dir=>{let w=(T.w+dir+words.length)%words.length;T.select(w,firstEmpty(words[w]))}});
+ const finish=()=>{words.forEach(wd=>wd.cells.forEach(c=>c.el.classList.add("good")));win("¡Todas las palabras son correctas! ¡Eres una experta en crucigramas!")};
+ bC.onclick=()=>{let bad=0,empty=0;Object.values(map).forEach(c=>{c.el.classList.remove("bad");if(!c.val)empty++;else if(!eqL(c.val,c.exp)){c.el.classList.add("bad");bad++}});
+  const ok=refresh();if(ok===words.length)return finish();
+  say(bad?bad+" letras todavía no son correctas (naranja). ¡Inténtalo otra vez o pide una pista!":"¡Hasta aquí todo bien! Faltan "+empty+" letras.")};
+ bT.onclick=()=>{const wd=words[T.w];const c=wd.cells.find(c=>!c.val||!eqL(c.val,c.exp));if(!c){say("¡Esta palabra ya está bien!");return}
+  c.val=c.exp;c.el.firstChild.nodeValue=c.exp;c.el.classList.add("tip");c.el.classList.remove("bad");T.select(wd.i,wd.cells.indexOf(c));
+  const ok=refresh();say("Pista: ya hay una letra puesta.");if(ok===words.length)finish()};
+ T.select(0,0,false);refresh();setProg(0,words.length,"0 de "+words.length+" palabras");
+}
+
+/* ---------- Wortsuche / Wortgitter ---------- */
+function rWS(d){
+ const L=d.ws[lvl],g=L.g,n=g.length,items=d.levels[lvl];
+ const cs=csFor(n,40);const el=mk("div","wsgrid");el.style.cssText="--cs:"+cs+"px;grid-template-columns:repeat("+n+","+cs+"px)";
+ const cells=[];for(let r=0;r<n;r++){cells[r]=[];for(let c=0;c<n;c++){const e=mk("div","wc",g[r][c]);e.dataset.r=r;e.dataset.c=c;el.appendChild(e);cells[r][c]=e}}
+ const wrap=mk("div","gridwrap");wrap.appendChild(el);
+ const list=mk("div","wlist");const found={};let fi=0;
+ items.forEach(it=>{const hint=it.q.replace(/^[^:]*: /,"");const w=mk("span","w",lvl==="C"?hint:(lvl==="A"?it.a+" = "+hint:it.a));w.dataset.a=it.a;list.appendChild(w)});
+ const lbl={A:"Encuentra estas palabras (en horizontal → y vertical ↓). Toca la primera y la última letra o arrastra con el dedo.",B:"Encuentra estas palabras (¡también en diagonal!). Toca la primera y la última letra o arrastra con el dedo.",C:"Encuentra las palabras de estas pistas, en todas las direcciones. Toca la primera y la última letra o arrastra con el dedo."}[lvl];
+ const btns=mk("div","btns");const bT=mk("button","go alt","Pista");btns.append(bT);
+ stage.append(mk("p",null,lbl),wrap,list,btns);stage.firstChild.style.cssText="font-size:.86rem;margin:4px 0";
+ const DIRS=[[0,1],[1,1],[1,0],[1,-1],[0,-1],[-1,-1],[-1,0],[-1,1]];
+ let start=null,line=[],anchor=null;
+ const cellAt=(x,y)=>{const e=document.elementFromPoint(x,y);return e&&e.classList.contains("wc")?[+e.dataset.r,+e.dataset.c]:null};
+ const lineTo=(a,b)=>{const dr=b[0]-a[0],dc=b[1]-a[1];if(!dr&&!dc)return[a];
+  const ang=Math.atan2(dr,dc),k=((Math.round(ang/(Math.PI/4))%8)+8)%8,[sr,sc]=DIRS[k];
+  const len=Math.max(Math.abs(dr),Math.abs(dc));const out=[];
+  for(let i=0;i<=len;i++){const r=a[0]+sr*i,c=a[1]+sc*i;if(r<0||c<0||r>=n||c>=n)break;out.push([r,c])}return out};
+ const showSel=ln=>{document.querySelectorAll(".wc.sel").forEach(e=>e.classList.remove("sel"));ln.forEach(([r,c])=>cells[r][c].classList.add("sel"))};
+ const submit=ln=>{document.querySelectorAll(".wc.sel").forEach(e=>e.classList.remove("sel"));
+  const s=ln.map(([r,c])=>g[r][c]).join(""),rs=[...s].reverse().join("");
+  const hit=items.find(it=>!found[it.a]&&(it.a===s||it.a===rs));
+  if(hit&&s.length>1){found[hit.a]=1;const cl="f"+(fi++%10);ln.forEach(([r,c])=>cells[r][c].classList.add(cl));
+   list.querySelector('[data-a="'+hit.a+'"]').classList.add("found");
+   if(lvl==="C")list.querySelector('[data-a="'+hit.a+'"]').textContent=hit.a+" ("+hit.q.replace(/^[^:]*: /,"")+")";
+   const k=Object.keys(found).length;setProg(k,items.length,k+" de "+items.length+" palabras");
+   if(k===items.length)win("¡Encontraste todas las palabras! ¡Qué vista de águila!");else say("¡Encontrada: "+hit.a+"! ¡Sigue así!")}
+  else if(s.length>1)say("Esa no es una de las palabras. Inténtalo otra vez.")};
+ el.addEventListener("pointerdown",e=>{const c=cellAt(e.clientX,e.clientY);if(!c)return;e.preventDefault();start=c;line=[c];showSel(line);el.setPointerCapture(e.pointerId)});
+ el.addEventListener("pointermove",e=>{if(!start)return;const c=cellAt(e.clientX,e.clientY);if(!c)return;line=lineTo(start,c);showSel(line)});
+ el.addEventListener("pointerup",e=>{if(!start)return;const c=cellAt(e.clientX,e.clientY)||start;line=lineTo(start,c);
+  if(line.length>1){anchor=null;submit(line)}
+  else{if(anchor){const a=anchor;anchor=null;submit(lineTo(a,start))}else{anchor=start;showSel([start])}}
+  start=null});
+ bT.onclick=()=>{const rest=items.filter(it=>!found[it.a]);if(!rest.length)return;const it=rest[Math.floor(Math.random()*rest.length)];
+  const [r,c]=L.pos[it.a][0];cells[r][c].classList.remove("pulse");void cells[r][c].offsetWidth;cells[r][c].classList.add("pulse");say("Pista: una palabra empieza en la casilla que parpadea.")};
+ setProg(0,items.length,"0 de "+items.length+" palabras");
+}
+
+/* ---------- Malen nach Zahlen ---------- */
+function rMAL(d){
+ const m=d.mal,res=m.res[lvl],tasks=m.tasks[lvl];
+ const pal=mk("div","pal");Object.keys(m.cols).forEach(k=>{const s=mk("span");const i=mk("i");i.style.background=m.cols[k].h;s.append(i,document.createTextNode(res[k]+" = "+m.cols[k].n));pal.appendChild(s)});
+ const grid=mk("div","mgrid");const cells=[];let done=0,sel=null,tries=0;const total=100;
+ const light=h=>{const v=parseInt(h.slice(1),16);return ((v>>16)*.3+((v>>8)&255)*.6+(v&255)*.1)>190};
+ for(let r=0;r<10;r++)for(let c=0;c<10;c++){const b=mk("button","mc","?");b.onclick=()=>choose(r*10+c);cells.push({r,c,b,ok:false});grid.appendChild(b)}
+ const task=mk("div","task");task.innerHTML='<big></big><div class="row"><input inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Resultado"><button class="ok">OK</button></div><div class="msg"></div>';
+ const big=task.querySelector("big"),inp=task.querySelector("input"),msg=task.querySelector(".msg");
+ stage.append(mk("p",null,"Toca una casilla, resuelve la operación y escribe el resultado. La casilla se pinta del color que toca."),pal,task,grid);stage.firstChild.style.cssText="font-size:.86rem;margin:4px 0";
+ const fmt=t=>t.replace(/ - /g," − ").replace(/ : /g," ÷ ");
+ const choose=i=>{if(cells[i].ok)return;if(sel!=null)cells[sel].b.classList.remove("sel");sel=i;cells[i].b.classList.add("sel");tries=0;
+  big.textContent=fmt(tasks[cells[i].r][cells[i].c])+" = ?";inp.value="";msg.textContent="";inp.focus({preventScroll:true})};
+ const next=()=>{for(let k=1;k<=100;k++){const j=((sel==null?-1:sel)+k)%100;if(!cells[j].ok)return choose(j)}};
+ const submit=()=>{if(sel==null){msg.textContent="Primero toca una casilla del dibujo.";return}
+  const cl=cells[sel],key=m.art[cl.r][cl.c],exp=res[key];if(inp.value.trim()==="")return;
+  if(+inp.value===exp){cl.ok=true;done++;cl.b.classList.remove("sel");cl.b.classList.add("done");if(light(m.cols[key].h))cl.b.classList.add("lt");cl.b.style.background=m.cols[key].h;cl.b.textContent=key==="W"?"✓":"";
+   setProg(done,total,done+" de "+total+" casillas");
+   if(done===total){big.textContent="¡Terminado! 🎉";msg.textContent="";win("¡Tu dibujo está listo! ¡Qué bien calculas!");return}
+   msg.textContent="¡Correcto! "+m.cols[key].n+" ✔";if(done%25===0)say("¡Genial, ya van "+done+" casillas!");sel=sel;next()}
+  else{tries++;task.classList.remove("shake");void task.offsetWidth;task.classList.add("shake");
+   msg.textContent=tries<2?"Casi. Vuelve a calcularlo.":"Pista: el resultado está en la leyenda de colores. Es uno de estos números: "+Object.values(res).sort((a,b)=>a-b).join(", ")}};
+ task.querySelector(".ok").onclick=submit;inp.addEventListener("keydown",e=>{if(e.key==="Enter")submit()});
+ setProg(0,total,"0 de 100 casillas");choose(0);inp.blur();
+}
+
+/* ---------- Lösungswort ---------- */
+function rLOES(d){
+ const lo=d.loes,hard=lvl==="C";const items=d.levels[lvl];
+ const words=[];const sol=mk("div","sol");sol.innerHTML="<b>Lösungswort</b>";const sb=mk("div","boxes");sol.appendChild(sb);
+ const solCells=[...lo.word].map(()=>{const e=cellEl("key");sb.appendChild(e);return e});
+ if(lvl==="A"){const bank=mk("div","bank");[...lo.rows.map(r=>r.a),...lo.decoys].sort().forEach(a=>{bank.appendChild(mk("span","chip",a))});stage.append(mk("b",null,"Wortbank (zwei Wörter passen nicht!):"),bank)}
+ else stage.append(mk("p",null,"Schreibe die Lösungen in die Kästchen. Die gelben Buchstaben ergeben das Lösungswort."));
+ lo.rows.forEach((r,i)=>{const row=mk("div","lrow");const q=mk("div","q");q.append(mk("b",null,i+1),mk("span",null,hard?r.hd:r.ez));row.appendChild(q);
+  const bx=mk("div","boxes");const cells=[...r.a].map((ch,k)=>{const el=cellEl(k===r.p-1?"key":"");const c={exp:ch,val:"",el,key:k===r.p-1};el.onclick=()=>T.select(i,k);bx.appendChild(el);return c});
+  row.appendChild(bx);stage.appendChild(row);words.push({cells,row,i,r})});
+ stage.appendChild(sol);
+ const sync=()=>{let ok=0;words.forEach(wd=>{const kc=wd.cells.find(c=>c.key);const t=solCells[wd.i];t.firstChild.nodeValue=kc.val;
+  const o=wd.cells.every(c=>c.val&&eqL(c.val,c.exp));wd.row.classList.toggle("ok",o);if(o)ok++});
+  setProg(ok,words.length,ok+" de "+words.length+" palabras");return ok};
+ const T=Typer(words,{onChange:()=>{if(sync()===words.length)finish()},onWordEnd:t=>{if(t.w<words.length-1)t.select(t.w+1,0);else t.paint()},
+  onNext:dir=>{T.select((T.w+dir+words.length)%words.length,0)}});
+ const finish=()=>win("Das Lösungswort heißt "+lo.word+"! Super gelöst!");
+ if(hard&&lo.forscher){const f=mk("div","forscher");f.innerHTML="<b>Forscherfrage:</b> ";f.appendChild(document.createTextNode(lo.forscher));
+  const b=mk("button",null,"Antwort zeigen");b.onclick=()=>{b.replaceWith(mk("div",null,"Antwort: "+lo.forscherA))};f.appendChild(b);stage.appendChild(f)}
+ const btns=mk("div","btns");const bC=mk("button","go","Comprobar"),bT=mk("button","go alt","Pista");btns.append(bT,bC);stage.appendChild(btns);
+ bC.onclick=()=>{let bad=0;words.forEach(wd=>{wd.cells.forEach(c=>{c.el.classList.remove("bad");if(c.val&&!eqL(c.val,c.exp)){c.el.classList.add("bad");bad++}})});
+  const ok=sync();if(ok===words.length)return finish();say(bad?bad+" Buchstaben stimmen noch nicht (orange).":"Bis hierhin richtig! Es fehlen noch Buchstaben.")};
+ bT.onclick=()=>{const wd=words[T.w];const c=wd.cells.find(c=>!c.val||!eqL(c.val,c.exp));if(!c)return say("¡Esta palabra ya está bien!");
+  c.val=c.exp;c.el.firstChild.nodeValue=c.exp;c.el.classList.add("tip");c.el.classList.remove("bad");T.select(wd.i,wd.cells.indexOf(c),false);if(sync()===words.length)finish();say("Tipp: Ein Buchstabe ist gesetzt.")};
+ T.select(0,0,false);setProg(0,words.length,"0 de "+words.length+" palabras");
+}
+
+/* ---------- Buchstabensalat ---------- */
+function rSALAT(d){
+ const items=d.levels[lvl];const rows=items.map(it=>{const m=it.q.match(/^Ordena: (\S+)\s+\((.*)\)$/);return{a:it.a,scr:m[1],hint:m[2]}});
+ let okCount=0;stage.appendChild(mk("p",null,lvl==="A"?"Toca las letras en el orden correcto. La primera letra ya está puesta.":"Toca las letras en el orden correcto."));stage.firstChild.style.cssText="font-size:.86rem;margin:4px 0";
+ rows.forEach((r,i)=>{const row=mk("div","lrow");const q=mk("div","q");q.append(mk("b",null,i+1),mk("span",null,r.hint));row.appendChild(q);
+  const tiles=mk("div","tiles");const bx=mk("div","boxes");const cells=[...r.a].map((ch,k)=>{const el=cellEl();const c={exp:ch,val:"",el,from:null};bx.appendChild(el);return c});
+  const letters=lvl==="A"?[...r.scr].slice(1):[...r.scr];
+  if(lvl==="A"){cells[0].val=r.a[0];cells[0].el.firstChild.nodeValue=r.a[0];cells[0].el.classList.add("fix")}
+  const tb=letters.map((ch,k)=>{const b=mk("button","tile",ch);b.onclick=()=>{if(b.classList.contains("used"))return;
+    const c=cells.find(c=>!c.val);if(!c)return;c.val=ch;c.from=b;c.el.firstChild.nodeValue=ch;b.classList.add("used");check()};tiles.appendChild(b);return b});
+  cells.forEach(c=>{c.el.onclick=()=>{if(c.el.classList.contains("fix")||!c.val)return;c.from.classList.remove("used");c.val="";c.from=null;c.el.firstChild.nodeValue="";c.el.classList.remove("bad");row.classList.remove("ok","no");check()}});
+  const check=()=>{const full=cells.every(c=>c.val);const word=cells.map(c=>c.val).join("");
+   if(full){const ok=word===r.a;row.classList.toggle("ok",ok);row.classList.toggle("no",!ok);cells.forEach(c=>c.el.classList.toggle("bad",!ok));if(!ok)say("¡Casi! Toca una letra para quitarla.")}
+   else row.classList.remove("ok","no");
+   const n=document.querySelectorAll(".lrow.ok").length;setProg(n,rows.length,n+" de "+rows.length+" palabras");
+   if(n===rows.length)win("¡Todas las palabras ordenadas! ¡Estupendo!")};
+  row.append(tiles,bx);stage.appendChild(row)});
+ setProg(0,rows.length,"0 de "+rows.length+" palabras");
+}
+
+/* ---------- Rechen-Lösungswort ---------- */
+function rCODE(d){
+ const key=d.code.key[lvl],word=d.code.word,items=d.levels[lvl].slice(0,word.length);
+ const bank=mk("div","bank");Object.entries(key).sort((a,b)=>a[0]-b[0]).forEach(([v,l])=>bank.appendChild(mk("span","chip",v+" = "+l)));
+ stage.append(mk("p",null,"Rechne und schreibe das Ergebnis auf. Im Code-Schlüssel findest du den Buchstaben für dein Lösungswort."),bank);stage.firstChild.style.cssText="font-size:.86rem;margin:4px 0";
+ const sol=mk("div","sol");sol.innerHTML="<b>Lösungswort</b>";const sb=mk("div","boxes");sol.appendChild(sb);
+ const sc=[...word].map(()=>{const e=cellEl("key");sb.appendChild(e);return e});let n=0;const okd={};
+ items.forEach((it,i)=>{const row=mk("div","lrow");const q=mk("div","q");q.append(mk("b",null,i+1),mk("span",null,it.q.replace(/^\d+\. Rechne: /,"Rechne: ").replace(/\s*\(Ergebnis\)/,"")+" = ?"));
+  const inp=mk("input");inp.inputMode="numeric";inp.autocomplete="off";inp.style.cssText="width:6em;padding:9px;font-size:1.1rem;border:2px solid #9bb7cc;border-radius:10px";
+  const lt=mk("span",null,"");lt.style.cssText="margin-left:10px;font-weight:900;font-size:1.3rem";
+  inp.addEventListener("input",()=>{const v=inp.value.trim();const ok=v!==""&&+v===+it.a;
+   if(ok&&!okd[i]){okd[i]=1;n++;row.classList.add("ok");row.classList.remove("no");lt.textContent="→ "+key[it.a];sc[i].firstChild.nodeValue=key[it.a];setProg(n,items.length,n+" de "+items.length+" Aufgaben");
+    if(n===items.length)win("Das Lösungswort heißt "+word+"! Frohes neues Jahr!")}
+   else if(!ok&&okd[i]){okd[i]=0;n--;row.classList.remove("ok");lt.textContent="";sc[i].firstChild.nodeValue="";setProg(n,items.length,n+" de "+items.length+" Aufgaben")}
+   else if(!ok&&v!==""&&v.length>=String(it.a).length)row.classList.add("no");else row.classList.remove("no")});
+  row.append(q,inp,lt);stage.appendChild(row)});
+ stage.appendChild(sol);setProg(0,items.length,"0 de "+items.length+" Aufgaben");
+}
+
+/* ---------- Formular (Sätze) ---------- */
+function rFORM(d){
+ const its=d.levels[lvl];const box=mk("div");stage.appendChild(box);
+ its.forEach((it,i)=>{const e=mk("div","item");e.innerHTML='<label></label><div class="row"><input autocomplete="off" autocapitalize="off" spellcheck="false"><button class="hint">Tipp</button></div><div class="msg"></div>';
+  e.querySelector("label").textContent=it.q;
+  e.querySelector(".hint").onclick=()=>{e.querySelector(".msg").textContent="Tipp: Das erste Wort der Lösung beginnt mit „"+it.a.split("|")[0].split(" ")[0][0].toUpperCase()+"“."};
+  const chk=()=>{const v=e.querySelector("input").value;const good=it.a.split("|").some(x=>norm(v)===norm(x));
+   e.className="item "+(v?(good?"ok":"no"):"");e.querySelector(".msg").textContent=v?(good?"Richtig! ⭐":"Noch nicht ganz. Schau noch einmal genau hin oder nimm einen Tipp."):"";return good};
+  e.querySelector("input").addEventListener("keydown",ev=>{if(ev.key==="Enter")bC.click()});e.chk=chk;box.appendChild(e)});
+ const btns=mk("div","btns");const bC=mk("button","go","Comprobar");btns.appendChild(bC);stage.appendChild(btns);
+ bC.onclick=()=>{let ok=0;box.querySelectorAll(".item").forEach(e=>{if(e.chk())ok++});setProg(ok,its.length,ok+" de "+its.length+" richtig");
+  if(ok===its.length)win("Alles richtig! Du bist ein Winter-Profi!");else if(ok>=its.length/2)say("Mehr als die Hälfte geschafft! Probier die orangen Felder noch einmal.");else say("Kein Problem, Üben macht den Meister. Nimm die Tipps zu Hilfe!")};
+ setProg(0,its.length,"0 de "+its.length+" richtig");
+}
+
+// Schneefall + Konfetti
+const cv=$("snow"),cx=cv.getContext("2d");let fl=[];
+function rs(){cv.width=innerWidth;cv.height=innerHeight}rs();addEventListener("resize",rs);
+for(let i=0;i<55;i++)fl.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:1+Math.random()*3,s:.4+Math.random()*1.2,d:Math.random()*6});
+let conf=[];
+function confetti(){for(let i=0;i<160;i++)conf.push({x:innerWidth/2,y:innerHeight/3,vx:(Math.random()-.5)*14,vy:-Math.random()*12-2,c:["#ffd84d","#2e9e5b","#2f7fd1","#c0392b","#fff"][i%5],l:90+Math.random()*50});}
+function tick(){cx.clearRect(0,0,cv.width,cv.height);cx.fillStyle="rgba(255,255,255,.9)";
+ fl.forEach(f=>{f.y+=f.s;f.d+=.02;f.x+=Math.sin(f.d)*.5;if(f.y>cv.height){f.y=-5;f.x=Math.random()*cv.width}cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill()});
+ conf=conf.filter(p=>p.l-->0);conf.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.35;cx.fillStyle=p.c;cx.fillRect(p.x,p.y,6,9)});
+ requestAnimationFrame(tick)}tick();
+const h=location.hash.slice(1);pick(P.find(p=>p.id===h)?h:P[0].id);
+</script></body></html>
